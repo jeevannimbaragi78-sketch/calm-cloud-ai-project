@@ -2,7 +2,7 @@
   "name": "CALM CLOUD AI",
   "short_name": "CALM CLOUD",
   "description": "Your personal AI assistant",
-  "start_url": "/",
+  "start_url": "./",
   "scope": "/",
   "display": "standalone",
   "background_color": "#ffffff",
