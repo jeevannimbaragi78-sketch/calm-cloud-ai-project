@@ -212,7 +212,7 @@ const PROVIDERS=[{id:'builtin',name:'Claude, an AI model made by Anthropic',read
 async run(msgs,onText,imgs){const s=await getS();if(!s)throw{message:'AI is not connected on this website address. Your documents are still read here. To get answers, open Settings and enter your AI server address, or use the Claude preview link'};const o={modelTier:'default',cache:false,onText};if(imgs&&imgs.length){const lim=typeof s.limits==='function'?await s.limits():null;if(!lim||!lim.images)throw{message:'image understanding is not available here, so the image contents cannot be read'};o.images=imgs}const r=await s(msgs,o);return r.text}},
 {id:'server',name:'External AI server',ready:()=>!!aiBase(),async run(msgs,onText,imgs){if(imgs&&imgs.length)throw{message:'image reading is not available through your AI server'};return serverAI(msgs,onText)}}];
 let ACODE='';
-const aiBase=()=>{const u=LS.get('cc_aiurl','');return typeof u==='string'&&/^https:\/\/\S+$/i.test(u)?u.replace(/\/+$/,''):''};
+const aiBase=()=>{const u=LS.get('cc_aiurl','https://broad-shadow-8ee3.jeevannimbaragi76.workers.dev');return typeof u==='string'&&/^https:\/\/\S+$/i.test(u)?u.replace(/\/+$/,''):''};
 async function serverAI(msgs,onText,retry){const base=aiBase();let resp;
 try{resp=await fetch(base+'/api/chat',{method:'POST',headers:Object.assign({'Content-Type':'application/json'},ACODE?{Authorization:'Bearer '+ACODE}:{}),body:JSON.stringify({messages:msgs})})}catch(e){throw{message:'could not reach your AI server. Check the address in Settings, your internet connection, and that the server allows this website address'}}
 if(resp.status===401&&!retry){const c=await askText('Enter the access code for your AI server','');if(c){ACODE=c;return serverAI(msgs,onText,true)}}
@@ -554,7 +554,7 @@ LS.del('cc_imgurl');LIB=LIB.filter(i=>i.type!=='image');
 K.plan='Create a realistic 7-day study plan for this topic or chapter at the stated level: for each day give a goal, 2-4 short tasks, and a time estimate. Assume about 1 hour per day unless the user says otherwise, say how to adjust it, and include a short checkpoint at the end. Do not invent resources or textbook pages.';
 
 /* ---- AI connection setting (your own AI server) ---- */
-{const u=LS.get('cc_aiurl','');if(typeof u==='string')$('#aiurl').value=u}
+{const u=LS.get('cc_aiurl','https://broad-shadow-8ee3.jeevannimbaragi76.workers.dev');if(typeof u==='string')$('#aiurl').value=u}
 let aiChk=0;
 async function checkAi(){const st=$('#aist'),v=$('#aiurl').value.trim();const my=++aiChk;
 if(!v){st.textContent=window.claude?'Not needed here: this page already has a built-in AI connection.':'No AI server address set.';return}
