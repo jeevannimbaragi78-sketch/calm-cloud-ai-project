@@ -82,6 +82,10 @@ body:has(#v-tracker.on) #tfab,body:has(#dlg:not([hidden])) #tfab{display:none}
 .tkw{overflow-x:auto}.tkw table{border-collapse:collapse;width:100%}.tkw td,.tkw th{border:1px solid var(--bd);padding:6px 10px;text-align:left}
 .tkd{display:flex;align-items:flex-end;gap:6px;height:130px}.tkd div{flex:1;text-align:center;font-size:12px;color:var(--mu)}.tkd i{display:block;background:var(--gd);border-radius:4px 4px 0 0;min-height:2px}
 .tk2{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
+#tfab,#v-tracker{display:none!important}
+
+/* Hide the Study Tracker button, page, and navigation entry. */
+#tfab, #v-tracker, .links [data-v="tracker"] { display:none !important; }
 </style></head>
 <body>
 <nav><a class="logo" data-v="home"><span class="lt"><span>CALM CLOUD AI</span><small class="by">Created by Jeevan Nimbaragi</small></span></a>
@@ -119,8 +123,8 @@ body:has(#v-tracker.on) #tfab,body:has(#dlg:not([hidden])) #tfab{display:none}
 <div id="msgs" aria-live="polite"></div>
 <div class="box" style="margin-top:14px"><label for="cq" style="position:absolute;left:-9999px">Message</label>
 <div class="row" style="margin:0 0 6px;justify-content:flex-start"><select id="mode" aria-label="Assistant mode" style="width:auto"><option value="gen">General study</option><option value="math">Mathematics</option><option value="phys">Physics</option><option value="chem">Chemistry</option></select><button id="spk" class="sm" hidden>Stop speaking</button></div>
-<textarea id="cq" rows="2" placeholder=""></textarea>
-<div class="row" style="flex-wrap:wrap;justify-content:flex-start;gap:8px"><label class="fbtn alt">Upload image<input type="file" id="cimg" accept="image/jpeg,image/png,image/webp" multiple hidden></label><label class="fbtn alt">Camera<input type="file" id="cam" accept="image/*" capture="environment" hidden></label><select id="vlang" aria-label="Voice input language" style="width:auto"><option value="en">English voice</option><option value="hi">Hindi voice</option><option value="kn">Kannada voice</option></select><span id="cimn" style="color:var(--mu);font-size:13px"></span></div><div id="cstat" role="status" style="color:var(--mu);font-size:13px;min-height:1.2em"></div><div class="row"><span style="color:var(--mu);font-size:14px">Your current chat is kept in this browser. Use Save to add it to the Library.</span><span style="display:flex;gap:8px"><button id="mic" aria-label="Speak your question">Mic</button><button class="pri" id="cs">Send</button></span></div></div>
+<textarea id="cq" rows="2" placeholder="Ask anything, create a timetable, solve a problem, read an image or document…"></textarea>
+<div class="row" style="flex-wrap:wrap;justify-content:flex-start;gap:8px"><label class="fbtn alt">Upload image<input type="file" id="cimg" accept="image/jpeg,image/png,image/webp" multiple hidden></label><label class="fbtn alt">Camera<input type="file" id="cam" accept="image/*" capture="environment" hidden></label><button type="button" id="openDocs">Upload document</button><button type="button" id="pdfLast" title="Save the latest answer or timetable as PDF">Save latest answer as PDF</button><select id="vlang" aria-label="Voice input language" style="width:auto"><option value="en">English voice</option><option value="hi">Hindi voice</option><option value="kn">Kannada voice</option></select><span id="cimn" style="color:var(--mu);font-size:13px"></span></div><div id="cstat" role="status" style="color:var(--mu);font-size:13px;min-height:1.2em"></div><div class="row"><span style="color:var(--mu);font-size:14px">Your current chat is kept in this browser. Use Save to add it to the Library.</span><span style="display:flex;gap:8px"><button id="mic" aria-label="Speak your question">Mic</button><button class="pri" id="cs">Send</button></span></div></div>
 </div></section>
 
 <section class="view" id="v-study"><div class="wrap">
@@ -135,7 +139,7 @@ body:has(#v-tracker.on) #tfab,body:has(#dlg:not([hidden])) #tfab{display:none}
 <textarea id="topic" rows="3" placeholder="e.g. Explain equations of motion, or: a car goes from 5 m/s to 25 m/s in 4 s. Find a."></textarea>
 <div class="row" style="justify-content:flex-start;margin:12px 0">
 <button data-k="explain">Explain topic</button><button data-k="simple">Explain simply</button><button data-k="solve">Step-by-step solution / explain an answer</button><button data-k="defs">Definitions &amp; formulas</button><button data-k="practice">Practice questions</button><button data-k="notes">Revision notes</button><button data-k="cards">Flashcards</button><button data-k="chsum">Chapter summary</button><button data-k="formulas">Explain formulas</button><button data-k="checklist">Revision checklist</button><button data-k="plan">Study plan</button>
-<select id="qn" style="width:auto" aria-label="Quiz length"><option>3</option><option selected>5</option><option>8</option></select><button id="qb" class="pri">Start quiz</button></div>
+<input id="qn" type="number" min="1" max="20" value="5" style="width:82px" aria-label="Number of quiz questions" title="Choose 1–20 questions"><button id="qb" class="pri">Start quiz</button></div>
 <div id="out"></div>
 </div></section>
 
@@ -217,12 +221,13 @@ const errMsg=e=>e&&e.code==='rate_limited'?'Too many requests right now. Please 
 const BRAND={name:'CALM CLOUD AI',creator:'Jeevan Nimbaragi',tagline:'Think Deeper. Learn Beyond Limits.'};
 const PROVIDERS=[{id:'builtin',name:'Claude, an AI model made by Anthropic',ready:()=>!!window.claude,
 async run(msgs,onText,imgs){const s=await getS();if(!s)throw{message:'AI is not connected on this website address. Your documents are still read here. To get answers, open Settings and enter your AI server address, or use the Claude preview link'};const o={modelTier:'default',cache:false,onText};if(imgs&&imgs.length){const lim=typeof s.limits==='function'?await s.limits():null;if(!lim||!lim.images)throw{message:'image understanding is not available here, so the image contents cannot be read'};o.images=imgs}const r=await s(msgs,o);return r.text}},
-{id:'server',name:'External AI server',ready:()=>!!aiBase(),async run(msgs,onText,imgs){if(imgs&&imgs.length)throw{message:'image reading is not available through your AI server'};return serverAI(msgs,onText)}}];
+{id:'server',name:'Google Gemini via Cloudflare Worker',ready:()=>!!aiBase(),async run(msgs,onText,imgs){return serverAI(msgs,onText,imgs)}}];
 let ACODE='';
 const aiBase=()=>{const u=LS.get('cc_aiurl','https://broad-shadow-8ee3.jeevannimbaragi76.workers.dev');return typeof u==='string'&&/^https:\/\/\S+$/i.test(u)?u.replace(/\/+$/,''):''};
-async function serverAI(msgs,onText,retry){const base=aiBase();let resp;
-try{resp=await fetch(base+'/api/chat',{method:'POST',headers:Object.assign({'Content-Type':'application/json'},ACODE?{Authorization:'Bearer '+ACODE}:{}),body:JSON.stringify({messages:msgs})})}catch(e){throw{message:'could not reach your AI server. Check the address in Settings, your internet connection, and that the server allows this website address'}}
-if(resp.status===401&&!retry){const c=await askText('Enter the access code for your AI server','');if(c){ACODE=c;return serverAI(msgs,onText,true)}}
+async function blob64(blob){return await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]||'');r.onerror=()=>no(new Error('Could not prepare the image'));r.readAsDataURL(blob)})}
+async function serverAI(msgs,onText,imgs,retry){const base=aiBase();let resp;const images=[];for(const b of (imgs||[]).slice(0,4)){images.push({mimeType:'image/jpeg',data:await blob64(b)})}
+try{resp=await fetch(base+'/api/chat',{method:'POST',headers:Object.assign({'Content-Type':'application/json'},ACODE?{Authorization:'Bearer '+ACODE}:{}),body:JSON.stringify({messages:msgs,images})})}catch(e){throw{message:'could not reach your AI server. Check the address in Settings, your internet connection, and that the server allows this website address'}}
+if(resp.status===401&&!retry){const c=await askText('Enter the access code for your AI server','');if(c){ACODE=c;return serverAI(msgs,onText,imgs,true)}}
 let j={};try{j=await resp.json()}catch(_){}
 if(!resp.ok)throw{code:resp.status===429?'rate_limited':'server',message:j.error||('the AI server returned an error ('+resp.status+')')};
 if(typeof j.text!=='string'||!j.text)throw{message:'the AI server returned no text'};
@@ -230,9 +235,10 @@ if(onText)onText({text:j.text});return j.text}
 const provider=()=>PROVIDERS.find(p=>{try{return p.ready()}catch(e){return false}});
 async function ai(msgs,onText,imgs){if(typeof navigator!=='undefined'&&navigator.onLine===false)throw{message:'you are offline; AI features need an internet connection'};const p=provider();if(!p)throw{message:'AI is not connected on this website address. Your documents are still read here. To get answers, open Settings and enter your AI server address, or use the Claude preview link'};return p.run(msgs,onText,imgs)}
 
+function saveAnswerPDF(text){const w=window.open('','_blank');if(!w){$('#cstat').textContent='Allow pop-ups to create your PDF.';return}const safe=String(text).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));w.document.write('<!doctype html><html><head><meta charset=\"utf-8\"><title>CALM CLOUD AI – Study plan</title><style>body{font:15px Arial,sans-serif;line-height:1.55;margin:32px;color:#17202a}h1{font-size:20px}pre{white-space:pre-wrap;overflow-wrap:anywhere} @media print{button{display:none}}</style></head><body><h1>CALM CLOUD AI</h1><pre>'+safe+'</pre><script>window.onload=()=>setTimeout(()=>window.print(),250)<\/script></body></html>');w.document.close()}
 function draw(){const b=$('#msgs');b.innerHTML='';const fu=H.find(m=>m.role==='user');$('#ctitle').textContent=TEMP?'Temporary chat':fu?fu.content.replace(/\s+/g,' ').slice(0,50):'AI Assistant';$('#tbanner').hidden=!TEMP;$('#sv').disabled=TEMP;$('#tc').hidden=TEMP;if(!busy&&!TEMP)LS.set('cc_chat',H);
 H.forEach(m=>{const d=document.createElement('div');d.className='m '+m.role;
-if(m.role==='user')d.textContent=m.content;else{d.innerHTML=md(m.content);const c=document.createElement('button');c.className='sm';c.textContent='Copy answer';c.onclick=()=>navigator.clipboard&&navigator.clipboard.writeText(m.content);d.append(c);const ls=document.createElement('button');ls.className='sm';ls.style.marginLeft='8px';ls.textContent='Listen';ls.onclick=()=>speak(m.content);d.append(ls)}b.append(d)});
+if(m.role==='user')d.textContent=m.content;else{d.innerHTML=md(m.content);const c=document.createElement('button');c.className='sm';c.textContent='Copy answer';c.onclick=()=>navigator.clipboard&&navigator.clipboard.writeText(m.content);d.append(c);const ls=document.createElement('button');ls.className='sm';ls.style.marginLeft='8px';ls.textContent='Listen';ls.onclick=()=>speak(m.content);d.append(ls);const pdf=document.createElement('button');pdf.className='sm';pdf.style.marginLeft='8px';pdf.textContent='Save as PDF';pdf.onclick=()=>saveAnswerPDF(m.content);d.append(pdf)}b.append(d)});
 if(busy){const d=document.createElement('div');d.className='m assistant';d.innerHTML=live?md(live):'<span class="dots">Thinking</span>';b.append(d)}
 if(err){const d=document.createElement('div');d.className='err';d.textContent=err+' ';const r=document.createElement('button');r.className='sm';r.textContent='Retry';r.onclick=run;d.append(r);b.append(d)}
 $('#cs').disabled=busy;$('#hs').disabled=busy;$('#dc').disabled=busy||!H.length;if(H.length)scrollTo(0,document.body.scrollHeight)}
@@ -241,6 +247,7 @@ const n=H.length-1,arr=H.map((m,i)=>({role:m.role,content:(i===0?SYS()+'\n\n':''
 try{const t=await ai(arr,({text})=>{live=text;draw()},typeof PEND!=='undefined'?PEND.slice():[]);H.push({role:'assistant',content:t});if(typeof PEND!=='undefined'){PEND=[];if(typeof attUpd==='function')attUpd()}}catch(e){err=errMsg(e)}
 busy=false;live='';draw()}
 function send(t){t=(t||'').trim();if((!t&&!(typeof PEND!=='undefined'&&PEND.length))||busy)return;H.push({role:'user',content:t||(PEND.length?'Please examine the attached image(s) and help me.':'')});show('chat');run()}
+$('#openDocs').onclick=()=>show('docs');$('#pdfLast').onclick=()=>{const a=[...H].reverse().find(m=>m.role==='assistant');if(a)saveAnswerPDF(a.content);else $('#cstat').textContent='Ask for a timetable or answer first.'};
 $('#hs').onclick=()=>{const v=$('#hq').value;$('#hq').value='';send(v)};
 $('#cs').onclick=()=>{const v=$('#cq').value;$('#cq').value='';send(v)};
 [['#hq','#hs'],['#cq','#cs']].forEach(([a,b])=>$(a).onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$(b).click()}});
@@ -261,9 +268,9 @@ async function study(k){if(sb||!stReady())return;
 sb=true;out.innerHTML='<div class="m assistant"><span class="dots">Working</span></div>';const c=stCtx();
 try{const t=await ai([{role:'user',content:SYS()+'\n\n'+K[k]+'\n\n'+c.text}],({text})=>{out.innerHTML='<div class="m assistant">'+md(text)+'</div>'},c.imgs);out.innerHTML='<div class="m assistant">'+md(t)+'</div><p style="color:var(--mu);font-size:14px">'+esc(c.src)+'</p>';addSave(out,'note',$('#sub').value+' \u00b7 '+k+': '+($('#chap').value||$('#topic').value).slice(0,40),t)}catch(e){fail(e,()=>study(k))}sb=false}
 document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>study(b.dataset.k));
-async function quiz(){if(sb||!stReady())return;
+async function quiz(){if(sb||!stReady())return;const qcount=Math.max(1,Math.min(20,parseInt($('#qn').value,10)||5));$('#qn').value=qcount;
 sb=true;out.innerHTML='<div class="m assistant"><span class="dots">Preparing quiz</span></div>';const c=stCtx();
-try{const t=await ai([{role:'user',content:`Create ${$('#qn').value} original multiple-choice questions. ${c.text}\nReturn ONLY a JSON array, no code fences. Each item: {"q":string,"options":[4 strings],"answer":index 0-3,"explain":string}. Use $...$ for maths and escape backslashes for JSON (e.g. \\\\frac).`}],null,c.imgs);
+try{const t=await ai([{role:'user',content:`Create ${qcount} original multiple-choice questions. ${c.text}\nReturn ONLY a JSON array, no code fences. Each item: {"q":string,"options":[4 strings],"answer":index 0-3,"explain":string}. Use $...$ for maths and escape backslashes for JSON (e.g. \\\\frac).`}],null,c.imgs);
 let j;try{j=JSON.parse(t.replace(/^\s*```(?:json)?|```\s*$/g,'').trim());if(!Array.isArray(j)||!j.length)throw 0}catch(_){throw{message:'the quiz came back unreadable'}}
 out.innerHTML='';const f=document.createElement('div');
 j.forEach((q,i)=>{const d=document.createElement('div');d.className='q';d.innerHTML='<b>'+(i+1)+'.</b> '+md(String(q.q))+q.options.map((o,k)=>`<label><input type="radio" name="q${i}" value="${k}" style="width:auto;min-height:0"> ${md(String(o)).replace(/<\/?p>/g,'')}</label>`).join('')+'<div class="res"></div>';f.append(d)});
@@ -819,7 +826,7 @@ $('#tfab').onclick=()=>show('tracker');
 /* Integrated image attachment and voice input module (cc.js). */
 let PEND=[],LAST=[];
 async function prep(f,mx,q){mx=mx||1600;q=q||.88;if(!f||!/^image\//.test(f.type||''))throw{message:'"'+((f&&f.name)||'File')+'" is not an image. Use JPG, PNG or WEBP.'};if(f.size>25*1048576)throw{message:'"'+f.name+'" is larger than 25 MB.'};const u=URL.createObjectURL(f);try{const im=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no({message:'"'+f.name+'" could not be opened. HEIC or damaged images are not supported; use JPG, PNG or WEBP.'});i.src=u});const r=Math.min(1,mx/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*r));c.height=Math.max(1,Math.round(im.height*r));const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);return await new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no({message:'The image could not be processed.'}),'image/jpeg',q))}finally{URL.revokeObjectURL(u)}}
-function attUpd(){const n=PEND.length,b=$('#cimn');b.textContent='';if(!n)return;b.append(n+' image'+(n>1?'s':'')+' attached. Sent to Claude with your next message. ');const x=document.createElement('button');x.className='sm';x.textContent='Remove';x.onclick=()=>{PEND=[];attUpd()};b.append(x)}
+function attUpd(){const n=PEND.length,b=$('#cimn');b.textContent='';if(!n)return;b.append(n+' image'+(n>1?'s':'')+' attached. Sent to CALM CLOUD AI with your next message. ');const x=document.createElement('button');x.className='sm';x.textContent='Remove';x.onclick=()=>{PEND=[];attUpd()};b.append(x)}
 async function pick(inp){const fs=[...inp.files];inp.value='';for(const f of fs){if(PEND.length>=4){$('#cstat').textContent='You can attach up to 4 images per message.';break}try{PEND.push(await prep(f));$('#cstat').textContent=''}catch(e){$('#cstat').textContent='Image error: '+e.message}}attUpd()}
 $('#cam').onchange=()=>pick($('#cam'));$('#cimg').onchange=()=>pick($('#cimg'));
 const VLOCALE={en:'en-IN',hi:'hi-IN',kn:'kn-IN'},VOICE_LANG={en:'English',hi:'Hindi',kn:'Kannada'},VOICE_SR=window.SpeechRecognition||window.webkitSpeechRecognition;let voiceRec=null;
