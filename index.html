@@ -69,10 +69,6 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 22px;p
 :root[data-theme=light]{--bg:#F6F1E4;--sf:#FFFFFF;--iv:#16203A;--gd:#7A5F1E;--mu:#46506A;--bl:#2F5FA8;--bd:rgba(122,95,30,.35);--u:#EAE2CC;--cd:#FFFDF6;--cb:#EFE9D8;--er:#8A2E1F;--erb:#B5503F;--okc:#1E6B34;--badc:#9A2E22;--ft:#5B6478;color-scheme:light}
 @media(prefers-reduced-motion:no-preference){.view.on{animation:f .3s}@keyframes f{from{opacity:0}}}
 .dots::after{content:'…';animation:d 1s steps(3) infinite}@keyframes d{from{opacity:.2}}
-#tfab{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:50;display:flex;align-items:center;gap:8px;min-height:56px;padding:0 20px;border-radius:30px;border:1px solid var(--gd);background:linear-gradient(135deg,#d8c28a,#a8894a);color:#0B1226;font-weight:600;box-shadow:0 8px 30px rgba(0,0,0,.45),0 0 24px rgba(201,178,124,.35);transition:transform .2s}
-#tfab:hover{color:#0B1226;transform:translateY(-2px)}
-@media(max-width:600px){#tfab span{display:none}#tfab{width:56px;padding:0;justify-content:center;border-radius:50%}}
-body:has(#v-tracker.on) #tfab,body:has(#dlg:not([hidden])) #tfab{display:none}
 .tkr{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
 .tkb{height:8px;background:var(--cb);border-radius:6px;overflow:hidden;border:1px solid var(--bd);margin:4px 0}.tkb i{display:block;height:100%;background:linear-gradient(90deg,var(--bl),var(--gd))}
 .tkg{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin-bottom:16px}
@@ -172,7 +168,7 @@ body:has(#v-tracker.on) #tfab,body:has(#dlg:not([hidden])) #tfab{display:none}
 <h3 class="t">Privacy</h3><p style="color:var(--mu)">Your questions and any document passages you ask about are sent to the AI provider that powers this app, through this page's built-in connection, which may ask for your permission. That provider handles them under its own policy. If you enter your own AI server address in Settings, they go to that server and then to its configured AI provider. Documents are read inside your browser and are not stored. Chats, notes and settings you save stay in this browser only; there is no account or cloud copy.</p>
 <h3 class="t">About</h3><p style="color:var(--mu)">CALM CLOUD AI is a study and thinking assistant. AI answers can contain mistakes, so check important results. Generated study material is not verified source material.</p></div></section>
 <section class="view" id="v-account"><div class="wrap"><h2 style="margin-top:0">Log in / Sign up</h2><div class="note"><b style="color:var(--gd)">Accounts are not available in this version.</b> Real login needs a backend with an authentication provider (hashed passwords or OAuth, HttpOnly session cookies, rate limiting). This page has none, so I have not added a form that only pretends to sign you in.</div></div></section>
-<button id="tfab" aria-label="Open Study Tracker" title="Study Tracker"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M8 17l3-4 3 2 3-5"/></svg><span>Study Tracker</span></button>
+
 <section class="view" id="v-tracker"><div class="wrap" style="max-width:1000px"><div class="row" style="margin:0"><div><h2 style="margin:0;font-size:30px">Study Tracker</h2><span style="color:var(--mu);font-size:15px">A built-in part of CALM CLOUD AI</span></div><button data-v="home">&larr; Back to CALM CLOUD AI</button></div>
 <div class="note" style="margin:12px 0;font-size:15px">Tracker data is saved only in this browser on this device. It is not synced to other devices, there are no push notifications (reminders appear here when you open the tracker), and clearing browser data deletes it.</div>
 <div id="tktabs" class="tkr"></div><p id="tkmsg" role="status" class="bad" style="min-height:1.4em;margin:6px 0"></p><div id="tkbody"></div>
@@ -837,7 +833,6 @@ const tr=T.tests.filter(t=>t.sc!=null).map(t=>t.s+' '+t.y+': '+t.sc+'/'+t.tt).jo
 await run('Student: '+T.pf.cls+', '+T.pf.exam+'. Analyze weak topics ONLY from this data; do not invent scores.\nTest results: '+(tr||'none')+'\nWrong questions:\n'+(wr||'none')+'\nGive: weakest topics, likely reasons, and a 3-step improvement plan.',out(),'Weak-topic analysis');break}
 case'erase':if(await askConfirm('Erase all Study Tracker data?','Profile, chapters, tasks, tests, notebook and study log on this device will be deleted.','Erase')){LS.del('cc_tracker');location.reload()}break}});
 const _s=show;show=function(v,p){_s(v,p);if(v==='tracker')R()};
-$('#tfab').onclick=()=>show('tracker');
 })();
 
 /* Integrated image attachment and voice input module (cc.js). */
