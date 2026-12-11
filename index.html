@@ -867,23 +867,7 @@ if ("serviceWorker" in navigator) {
 }
 </script>
 
-<style id="study-zone-only">
-/* Study-only edition: no Game Zone or unrelated navigation. */
-nav, footer, #tfab { display:none !important; }
-body .view { display:none !important; }
-body #v-tracker { display:block !important; }
-#v-tracker .row button[data-v="home"] { display:none !important; }
-#v-tracker .wrap { max-width:1100px !important; padding:clamp(14px,3vw,28px) !important; }
-#v-tracker h2 { letter-spacing:-.03em; }
-body { padding-top: env(safe-area-inset-top,0px); }
-</style>
-<script>
-/* Open the built-in Study Tracker directly on launch. */
-window.addEventListener('DOMContentLoaded', function () {
-  var launch = document.getElementById('tfab');
-  if (launch) launch.click();
-  else { var tracker = document.getElementById('v-tracker'); if (tracker) tracker.classList.add('on'); }
-});
-</script>
+<!-- Full CALM CLOUD AI navigation and views remain enabled. The Study Tracker opens only when selected. -->
+
 </body>
 </html>
